@@ -10,7 +10,7 @@ for blocking waits and success for report-only waits.
 
 Connect your repository with the [getting-started guide](docs/getting-started.md).
 Look up file formats, configuration defaults, commands and token roles in the
-[E1 repository and CLI reference](docs/repository-reference.md).
+[repository and CLI reference](docs/repository-reference.md).
 
 ## Install the CLI on macOS or Linux
 
@@ -72,7 +72,7 @@ capture script.
 
 ## Fixture setup
 
-The E1 fixture and customer repositories use the same two workflows and the
+The fixture and customer repositories use the same workflows and the
 same public CLI release. Configure the source-scoped `TOLK_TOKEN`. Release
 assets are downloaded anonymously. The workflow's own GitHub token reports
 the verdict, comment and annotations. The CLI reads the engine settings from

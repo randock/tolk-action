@@ -81,3 +81,13 @@ test('a modified verifier fails its own pin without receiving release credential
     return new Response('modified verifier')
   }), /Cosign checksum mismatch/)
 })
+
+test('the Action and shell installer pin the same CLI and manifest', async () => {
+  const action = await readFile(new URL('../action.yml', import.meta.url), 'utf8')
+  const shell = await readFile(new URL('../install.sh', import.meta.url), 'utf8')
+  const version = /^  version:\n(?:    [^\n]*\n)*?    default: (v\d+\.\d+\.\d+)$/m.exec(action)?.[1]
+  assert.ok(version, 'expected a pinned CLI version in action.yml')
+  assert.equal(/^    version=(\S+)$/m.exec(shell)?.[1], version)
+  const pins = await readFile(new URL(`../checksums/${version}.txt`, import.meta.url))
+  assert.equal(/^    manifest_digest=(\S+)$/m.exec(shell)?.[1], createHash('sha256').update(pins).digest('hex'))
+})

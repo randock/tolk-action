@@ -2,7 +2,7 @@ name: Tolk
 description: Run Tolk on a repository’s runner
 inputs:
   token:
-    description: Source-scoped Tolk CI token
+    description: Tolk API key with permissions for the requested repository operations
     required: true
   command:
     description: gate, refresh, sync-pr, scope-close, or capture
@@ -24,7 +24,7 @@ inputs:
     default: 'false'
   version:
     description: Pinned CLI release version
-    default: v0.2.0
+    default: v0.3.0
   branch:
     description: Sync pull request branch (E2)
     default: chore/i18n-sync

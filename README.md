@@ -9,7 +9,7 @@ download and credential use. Waiting leaves the job green. The status is pending
 for blocking waits and success for report-only waits.
 
 Connect your repository with the [getting-started guide](docs/getting-started.md).
-Look up file formats, configuration defaults, commands and token roles in the
+Look up file formats, configuration defaults, commands and API key permissions in the
 [repository and CLI reference](docs/repository-reference.md).
 
 ## Install the CLI on macOS or Linux
@@ -22,7 +22,7 @@ curl -fsSL https://tolk.nameshift.com/install.sh | sh
 
 If the initial download fails, the pipeline may still report success. Check for the
 installer’s success message and run `tolk --help`. The installer needs curl and either sha256sum or shasum. It verifies the signed
-manifest and the platform binary for CLI v0.2.0, then installs it at
+manifest and the platform binary for CLI v0.3.0, then installs it at
 `$HOME/.local/bin/tolk`. Installation runs as your usual user. To put the CLI
 on your PATH, add this line to `~/.zshrc` or `~/.bashrc` and run it in your
 current shell:
@@ -35,7 +35,9 @@ tolk --help
 ## Install the Action
 
 Copy the [workflow files](workflows/) to `.github/workflows/` and set
-`TOLK_TOKEN` to the source's CI token. The customer CLI download uses no release
+`TOLK_TOKEN` to an API key with the **Repository sync** permissions. A source key covers
+one repository. A project or organisation key can cover several. The CLI sends
+the `source` slug from each checkout’s `tolk.yaml` as `Tolk-Source`. The download uses no release
 credential. Install your extractor's dependencies before running the Action.
 Gate runs on PR changes, including a change of base. Main refreshes with the
 previous 50 commits. Close checks out the default branch and reads its own run's
@@ -65,7 +67,7 @@ Action publishes an error status. Protect the branch by requiring `tolk/gate`.
 Use a release that includes E5 capture support. Check out the same PR head
 used by the gate, run your capture script against mock data, and run the
 Action with `command: capture`, `folder` pointing to the images and
-`captures.json`, and `mock-data: true`. Use a source-scoped CI token.
+`captures.json`, and `mock-data: true`. Give the key the `uploadCaptures` permission.
 A nightly main job can use the same command. Keep the capture job separate
 from the required gate status and skip PRs from forks before running the
 capture script.
@@ -73,7 +75,7 @@ capture script.
 ## Fixture setup
 
 The fixture and customer repositories use the same workflows and the
-same public CLI release. Configure the source-scoped `TOLK_TOKEN`. Release
+same public CLI release. Store the API key as `TOLK_TOKEN` in GitHub Actions secrets. Release
 assets are downloaded anonymously. The workflow's own GitHub token reports
 the verdict, comment and annotations. The CLI reads the engine settings from
 the checked-out configuration.

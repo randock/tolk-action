@@ -1,6 +1,6 @@
 # Repository and CLI reference
 
-This reference covers CLI **v0.2.0** and the public **v1** Action. For installation, token setup and the first import, follow [Connect your first repository](getting-started.md).
+This reference covers CLI **v0.3.0** and the public **v1** Action. For installation, token setup and the first import, follow [Connect your first repository](getting-started.md).
 
 ## Configuration
 
@@ -21,7 +21,9 @@ gate:
   levels: { "*": none }
 ```
 
-Replace the example origin, slugs, extractor and paths with the values for your repository. Accepted keys are listed below. Unknown keys fail configuration parsing.
+Replace the example origin, slugs, extractor and paths with the values for your repository. For a project with several repositories, keep the same `project` and use a distinct `source` in each checkout. CLI v0.3.0 sends this slug as `Tolk-Source` automatically. The plural `sources` field lists files to extract. Message IDs must be unique across the project.
+
+Accepted keys are listed below. Unknown keys fail configuration parsing.
 
 | Key | Meaning and default |
 |---|---|
@@ -33,8 +35,8 @@ Replace the example origin, slugs, extractor and paths with the values for your 
 | `push.timeout` | Duration, default `15m`. Submits keys and waits for translation jobs unless `--no-wait` is used. |
 | `gate.levels` | Required map. Use `none` for draft fallback. `machine` can leave a key waiting for text. An explicit language wins over `"*"`. Uncovered languages use `none`. Requiring `approved` is unsupported. |
 | `gate.rules` | Optional ordered list, e.g. `[{branch: "release/*", levels: {en: machine}}]`. First matching rule replaces the whole default map. Patterns match the whole case-sensitive branch name. `*` includes slashes and `?` matches one character. |
-| `gate.wait`, `gate.on_waiting` | The configured wait defaults to `10m`. CLI v0.2.0 accepts `--wait`. Default waiting policy `fail` gives CLI exit 2 for a waiting verdict. `report` gives exit 0 for waiting. |
-| `gate.pictures` | Accepts `off`, `report` (default) or `require`. Picture capture and delivery are later features. |
+| `gate.wait`, `gate.on_waiting` | The configured wait defaults to `10m`. CLI v0.3.0 accepts `--wait`. Default waiting policy `fail` gives CLI exit 2 for a waiting verdict. `report` gives exit 0 for waiting. |
+| `gate.pictures` | Accepts `off`, `report` (default) or `require`. Only upload pictures produced with mock data. |
 
 The gate examines the named head against its merge base and reads policy from the current base tip. A PR that introduces the config uses level `none` for all languages. On other PRs an explicit `--levels` map overrides the resolved rule.
 
@@ -109,29 +111,32 @@ The committed project copy is the engine’s schema-1 JSON snapshot. `init` crea
 }
 ```
 
-## Commands and roles
+## Commands and permissions
 
-Run commands from your checkout. Global options include `--config PATH`, `--format text|json`, `--quiet`, `--help` and `--scope NAME` to supply the branch when needed. Roles below refer to a single source. **Author + Admin** can perform every operation listed for either role. CI is a separate grant. Use the web session for project Settings and token management.
+Run commands from your checkout. Global options include `--config PATH`, `--format text|json`, `--quiet`, `--help` and `--scope NAME` to supply the branch when needed. The table lists repository permissions on a source key. Prefix each with `source.` on project and organisation keys. For example, `pull` becomes `source.pull`.
 
-| Command | Role | Effect |
+| Command | Permissions | Effect |
 |---|---|---|
-| `tolk init` | Author, Admin or CI | Fetch the project copy and create missing repository files. To start without a config, supply `--engine URL --project SLUG --source SLUG`, then adapt the generated paths. |
+| `tolk init` | `getProjectCopy` | Fetch the project copy and create missing repository files. To start without a config, supply `--engine URL --project SLUG --source SLUG`, then adapt the generated paths. |
 | `tolk check [--ci]` | Offline | Check the working copy against its merge base. Missing translations can show the draft. CI also checks for unused catalogue IDs. |
 | `tolk fmt [--last]` | Offline | Sort, normalize and deduplicate lines. With distinct values, use `--last` only after deciding to keep the last value for each ID. |
 | `tolk prune` | Offline | Remove lines for unused IDs from drafts and language files. Review the diff. |
 | `tolk find TEXT`, `tolk explain ID` | Offline | Search draft and catalogue text for matching IDs and locations, or show an ID’s extracted context and draft. |
-| `tolk import --texts LANG=FILE[:LEVEL]` | Admin | Repeat `--texts` once per language. Use `supplied` (default) or `approved`. Submit inputs and wait for the worker report. Optional `--glossary FILE`, `--style FILE`, `--descriptions FILE`. |
-| `tolk push [-m REASON] [--id ID] [--retry] [--no-wait]` | Author | Submit new or changed keys and update the working copy with available texts. Repeat `--id` to include specific keys, including a repair for an unpushed main key. The retry and waiting flags apply to translation jobs. |
-| `tolk status` | Author or CI | Show acceptance and per-language state of the branch’s changed keys. |
-| `tolk pull [--all] [--id ID]` | Author or CI | Apply texts and removals for the working copy. Unknown keys keep their lines. `--all` includes every key. Repeat `--id` to include named keys. |
-| `tolk pull --latest` | Author or CI | Apply main’s pending delivery, including leftover removals and the current project copy. Run on a fresh delivery branch. This mode takes neither working-copy selector. |
-| `tolk gate` | CI for engine calls | Judge the committed head. Options: `--commit REV`, `--base BRANCH`, `--pull-request NUMBER`, `--levels en=none,nl=machine`, `--wait` and `--report`. Ordinary exits: 0 met, 1 failed, 2 waiting under the default policy. Report mode always exits 0. Read its verdict or errors. |
-| `tolk refresh [--force]` | CI | Report checked-out main and its history. Exit 1 identifies unpushed keys or competing drafts. Older ancestors are normally ignored. Use `--force` only for a deliberate override of commit ordering. |
-| `tolk scope close BRANCH [--deleted-at TIME]` | CI | Report deletion with the original RFC 3339 timestamp. The Action retrieves the original run time on reruns. |
-| `tolk delete ID [--yes]` | Admin | Confirm the unused ID to delete its message and history. `--yes` skips typing the ID. Main and open-branch use guards still apply. |
+| `tolk import --texts LANG=FILE[:LEVEL]` | `createImport`, `getImport` | Repeat `--texts` once per language. Use `supplied` (default) or `approved`. Submit inputs and wait for the worker report. Optional `--glossary FILE`, `--style FILE`, `--descriptions FILE`. |
+| `tolk push [-m REASON] [--id ID] [--retry] [--no-wait]` | `push`, `getKeyStatus`, `pull` | Submit new or changed keys and update the working copy with available texts. Repeat `--id` to include specific keys, including a repair for an unpushed main key. The retry and waiting flags apply to translation jobs. |
+| `tolk status` | `getKeyStatus` | Show acceptance and per-language state of the branch’s changed keys. |
+| `tolk pull [--all] [--id ID]` | `pull` | Apply texts and removals for the working copy. Unknown keys keep their lines. `--all` includes every key. Repeat `--id` to include named keys. |
+| `tolk pull --latest` | `pull` | Apply main’s pending delivery, including leftover removals and the current project copy. Run on a fresh delivery branch. This mode takes neither working-copy selector. |
+| `tolk gate` | `gate` | Judge the committed head. Options: `--commit REV`, `--base BRANCH`, `--pull-request NUMBER`, `--levels en=none,nl=machine`, `--wait` and `--report`. Ordinary exits: 0 met, 1 failed, 2 waiting under the default policy. Report mode always exits 0. Read its verdict or errors. |
+| `tolk refresh [--force]` | `refresh` | Report checked-out main and its history. Exit 1 identifies unpushed keys or competing drafts. Older ancestors are normally ignored. Use `--force` only for a deliberate override of commit ordering. |
+| `tolk scope close BRANCH [--deleted-at TIME]` | `closeScope` | Report deletion with the original RFC 3339 timestamp. The Action retrieves the original run time on reruns. |
+| `tolk capture add FILE --id ID --mock-data` | `TOLK_TOKEN` must be set | Add a picture made with mock data to the local capture manifest. |
+| `tolk capture upload FOLDER --mock-data` | `uploadCaptures` | Upload pictures and their manifest. Use mock data only. |
+| `tolk capture missing` | `missingCaptures` | List missing pictures. |
+| `tolk delete ID [--yes]` | `deleteMessage` | Confirm the unused ID to delete its message and history. `--yes` skips typing the ID. Main and open-branch use guards still apply. |
 
-**Import files.** Use the committed JSON Lines format for texts. A separate import input may also give a line a `level` (`supplied` or `approved`) and `reason`. Keep these extra fields out of committed language files. Descriptions use JSON Lines such as `{"k":"guide.title","v":"Heading above the routes"}` for IDs missing a description. Glossary JSON contains a `concepts` array, for example `{"concepts":[{"name":"trail","description":"Walking path","type":"term","terms":{"nl":{"preferred":"pad"}}}]}`. Style JSON contains a `rules` array, for example `{"rules":[{"language":"nl","instruction":"Use everyday words.","severity":"warning"}]}`.
+**Import files.** Importing glossary or style files also requires `importGuidance`. Use the committed JSON Lines format for texts. A separate import input may also give a line a `level` (`supplied` or `approved`) and `reason`. Keep these extra fields out of committed language files. Descriptions use JSON Lines such as `{"k":"guide.title","v":"Heading above the routes"}` for IDs missing a description. Glossary JSON contains a `concepts` array, for example `{"concepts":[{"name":"trail","description":"Walking path","type":"term","terms":{"nl":{"preferred":"pad"}}}]}`. Style JSON contains a `rules` array, for example `{"rules":[{"language":"nl","instruction":"Use everyday words.","severity":"warning"}]}`.
 
 The CLI builds the import manifest from the extractor and drafts. `tolk import --format json` with your normal input flags returns the final report, including per-message outcomes, `would_refuse` push findings and `texts_refused`. A failed job or refused text exits 1, and a polling timeout exits 2. Review changed outcomes even on exit 0. Follow the [partial-import recovery steps](getting-started.md#import-existing-translations) before pulling.
 
-**Delivery.** The v1 Action exposes `gate`, `refresh`, `sync-pr` and `scope-close`. Sync prepares a repository-owned delivery pull request; manual delivery with `tolk pull --latest` remains available.
+**Delivery.** The v1 Action exposes `gate`, `refresh`, `sync-pr`, `scope-close` and `capture`. Sync prepares a repository-owned delivery pull request; manual delivery with `tolk pull --latest` remains available.

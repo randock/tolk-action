@@ -1,6 +1,6 @@
 # Repository and CLI reference
 
-This reference covers CLI **v0.3.0** and the public **v1** Action. For installation, token setup and the first import, follow [Connect your first repository](getting-started.md).
+This reference covers CLI **v0.3.1** and the public **v1** Action. For installation, token setup and the first import, follow [Connect your first repository](getting-started.md).
 
 ## Configuration
 

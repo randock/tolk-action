@@ -7,8 +7,17 @@ fail() {
     exit 1
 }
 
+progress() {
+    printf 'tolk installer: %s\n' "$*" >&2
+}
+
 download() {
-    curl --disable --fail --silent --show-error --location \
+    if [ -t 2 ] && [ "${3:-}" = large ]; then
+        display=--progress-bar
+    else
+        display=--silent
+    fi
+    curl --disable --fail "$display" --show-error --location \
         --proto '=https' --proto-redir '=https' --output "$2" "$1"
 }
 
@@ -23,9 +32,9 @@ check_digest() {
 
 install_tolk() {
     [ "$#" -eq 0 ] || fail 'usage: sh install.sh'
-    version=v0.3.0
+    version=v0.3.1
     release="https://github.com/randock/tolk-action/releases/download/cli-$version"
-    manifest_digest=ad28cd95f949b69e049e3c684de1f3f8446f3e820e74a84948154af620b3ca6b
+    manifest_digest=0ed12f97b420d413217f83567f83c52450febaef1b8e1f52d220cd75a769df0f
     system=$(uname -s)
     machine=$(uname -m)
     case "$system/$machine" in
@@ -35,6 +44,7 @@ install_tolk() {
         Linux/aarch64|Linux/arm64) target=linux-arm64; verifier_digest=ade83b7aac62e131cacfe96d958948b2150cc9efec46a570a2649b8e27dedad2 ;;
         *) fail "unsupported platform: $system $machine (requires macOS or Linux on x86_64 or arm64)" ;;
     esac
+    progress "Preparing Tolk $version for $target"
     command -v curl >/dev/null 2>&1 || fail 'install curl first'
     command -v sha256sum >/dev/null 2>&1 || command -v shasum >/dev/null 2>&1 || fail 'install sha256sum or shasum first'
 
@@ -50,12 +60,16 @@ install_tolk() {
     trap 'exit 1' HUP INT TERM
     cd "$work"
 
+    progress 'Downloading and checking the release manifest'
     download "$release/SHA256SUMS" SHA256SUMS
     check_digest SHA256SUMS "$manifest_digest"
+    progress 'Downloading the release signature'
     download "$release/SHA256SUMS.sigstore.json" SHA256SUMS.sigstore.json
-    download "https://github.com/sigstore/cosign/releases/download/v3.1.4/cosign-$target" cosign
+    progress 'Downloading and checking the signature verifier'
+    download "https://github.com/sigstore/cosign/releases/download/v3.1.4/cosign-$target" cosign large
     check_digest cosign "$verifier_digest"
     chmod 700 cosign
+    progress 'Verifying the signed release'
     env -i PATH="$PATH" HOME="$work" HTTPS_PROXY="${HTTPS_PROXY:-}" \
         HTTP_PROXY="${HTTP_PROXY:-}" NO_PROXY="${NO_PROXY:-}" \
         ./cosign verify-blob --bundle SHA256SUMS.sigstore.json \
@@ -65,9 +79,11 @@ install_tolk() {
 
     name="tolk-$target"
     digest=$(awk -v name="$name" '$2 == name { print $1 }' SHA256SUMS)
-    download "$release/$name" "$name"
+    progress "Downloading and checking Tolk $version"
+    download "$release/$name" "$name" large
     check_digest "$name" "$digest"
     chmod 755 "$name"
+    progress "Installing Tolk in $bin"
     mv -f "$name" "$bin/tolk"
     printf 'Installed Tolk %s at %s/tolk\n' "$version" "$bin"
     # Print the literal export for use in future shells.

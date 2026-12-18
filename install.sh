@@ -32,9 +32,9 @@ check_digest() {
 
 install_tolk() {
     [ "$#" -eq 0 ] || fail 'usage: sh install.sh'
-    version=v0.3.1
+    version=v0.4.0
     release="https://github.com/randock/tolk-action/releases/download/cli-$version"
-    manifest_digest=0ed12f97b420d413217f83567f83c52450febaef1b8e1f52d220cd75a769df0f
+    manifest_digest=3d44ee193a0c245cc49c27657a472fe1bd6bfb0345b72cb2e7429fa9ab819671
     system=$(uname -s)
     machine=$(uname -m)
     case "$system/$machine" in

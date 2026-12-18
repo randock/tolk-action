@@ -77,7 +77,7 @@ cp "$FIXTURE/assets/$asset" "$output"
     await delay(10)
   }
   const early = tty ? out : err
-  assert.match(early, /Preparing Tolk v0\.3\.1 for linux-amd64/)
+  assert.match(early, /Preparing Tolk v0\.4\.0 for linux-amd64/)
   assert.match(early, /Downloading and checking the release manifest/)
   assert.equal(await readFile(join(bin, 'tolk'), 'utf8'), 'previous install')
   await writeFile(join(root, 'release'), '')
@@ -96,10 +96,10 @@ for (const tty of [false, true]) {
     const f = await fixture(t, tty)
     assert.equal(f.status, 0, f.stderr)
     assert.equal(await readFile(join(f.bin, 'tolk'), 'utf8'), f.binary)
-    assert.match(f.stdout, /^Installed Tolk v0\.3\.1 at /)
+    assert.match(f.stdout, /^Installed Tolk v0\.4\.0 at /)
     assert.doesNotMatch(f.stdout, /tolk installer:|Verified OK/)
     for (const step of ['release signature', 'signature verifier', 'Verifying the signed release',
-      'Downloading and checking Tolk v0.3.1', 'Installing Tolk']) assert.ok(f.stderr.includes(step), step)
+      'Downloading and checking Tolk v0.4.0', 'Installing Tolk']) assert.ok(f.stderr.includes(step), step)
     assert.equal(f.calls.length, 4)
     for (const [i, args] of f.calls.entries()) {
       assert.ok(args.startsWith('--disable --fail '))

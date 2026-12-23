@@ -1,6 +1,6 @@
 # Repository and CLI reference
 
-This reference covers CLI **v0.4.0** and the public **v1** Action. For installation, token setup and the first import, follow [Connect your first repository](getting-started.md).
+This reference covers CLI **v0.5.0** and the public **v1** Action. For installation, token setup and the first import, follow [Connect your first repository](getting-started.md).
 
 ## Configuration
 
@@ -32,7 +32,7 @@ Accepted keys are listed below. Unknown keys fail configuration parsing.
 | `catalogue`, `drafts`, `project_copy` | Supply the language pattern. Defaults for the other two are `i18n/drafts.jsonl` and `i18n/tolk.project.json`. |
 | `base` | Target branch. Defaults to the branch identified by `origin/HEAD`. Fetch its tip and enough history to find a merge base. |
 | `fingerprint.attributes` | Names of attributes whose values change the key. Defaults to an empty list. A change to the list can require pushing affected keys again. |
-| `push.timeout` | Duration, default `15m`. Submits keys and waits for translation jobs unless `--no-wait` is used. |
+| `push.timeout` | Duration, default `15m`, for `push --instant` waiting. Plain pushes return after scheduling; `--instant --no-wait` skips waiting and the cost lookup. |
 | `gate.levels` | Required map. Use `none` for draft fallback. `machine` can leave a key waiting for text. An explicit language wins over `"*"`. Uncovered languages use `none`. Requiring `approved` is unsupported. |
 | `gate.rules` | Optional ordered list, e.g. `[{branch: "release/*", levels: {en: machine}}]`. First matching rule replaces the whole default map. Patterns match the whole case-sensitive branch name. `*` includes slashes and `?` matches one character. |
 | `gate.wait`, `gate.on_waiting` | The configured wait defaults to `10m`. CLI v0.3.0 accepts `--wait`. Default waiting policy `fail` gives CLI exit 2 for a waiting verdict. `report` gives exit 0 for waiting. |
@@ -123,7 +123,8 @@ Run commands from your checkout. Global options include `--config PATH`, `--form
 | `tolk prune` | Offline | Remove lines for unused IDs from drafts and language files. Review the diff. |
 | `tolk find TEXT`, `tolk explain ID` | Offline | Search draft and catalogue text for matching IDs and locations, or show an ID’s extracted context and draft. |
 | `tolk import --texts LANG=FILE[:LEVEL]` | `createImport`, `getImport` | Repeat `--texts` once per language. Use `supplied` (default) or `approved`. Submit inputs and wait for the worker report. Optional `--glossary FILE`, `--style FILE`, `--descriptions FILE`. |
-| `tolk push [-m REASON] [--id ID] [--retry] [--no-wait]` | `push`, `getKeyStatus`, `pull` | Submit new or changed keys and update the working copy with available texts. Repeat `--id` to include specific keys, including a repair for an unpushed main key. The retry and waiting flags apply to translation jobs. |
+| `tolk push [-m REASON] [--id ID] [--retry] [--no-wait] [--instant]` | `push`, `getKeyStatus`, `pull` | Schedule new or changed keys for batch translation, then pull available texts without waiting. Unavailable batch routes are refused without direct fallback. `--instant` warns before submitting at direct prices and waits unless `--no-wait` is supplied. Retry preserves the selected route. `--batch` was removed. |
+| `tolk cost [--push UUID]` | `usage.read` | Read project cost evidence or a specific push. Finished instant pushes can show cost with this grant; scheduled pushes can be inspected later. |
 | `tolk status` | `getKeyStatus` | Show acceptance and per-language state of the branch’s changed keys. |
 | `tolk pull [--all] [--id ID]` | `pull` | Apply texts and removals for the working copy. Unknown keys keep their lines. `--all` includes every key. Repeat `--id` to include named keys. |
 | `tolk pull --latest` | `pull` | Apply main’s pending delivery, including leftover removals and the current project copy. Run on a fresh delivery branch. This mode takes neither working-copy selector. |

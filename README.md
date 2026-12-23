@@ -22,7 +22,7 @@ curl -fsSL https://tolk.nameshift.com/install.sh | sh
 
 If the initial download fails, the pipeline may still report success. Check for the
 installer’s success message and run `tolk --help`. The installer needs curl and either sha256sum or shasum. It verifies the signed
-manifest and the platform binary for CLI v0.4.0, then installs it at
+manifest and the platform binary for CLI v0.5.0, then installs it at
 `$HOME/.local/bin/tolk`. Installation runs as your usual user. To put the CLI
 on your PATH, add this line to `~/.zshrc` or `~/.bashrc` and run it in your
 current shell:
@@ -31,6 +31,21 @@ current shell:
 export PATH="$HOME/.local/bin:$PATH"
 tolk --help
 ```
+
+## CLI v0.5.0 push behavior
+
+A plain `tolk push` now queues scheduled batch work and returns without waiting.
+Use `tolk status`, `tolk pull` and `tolk cost --push UUID` to follow it. It refuses
+an unavailable batch route before submission and never falls back to direct calls.
+`--batch` was removed. Use `tolk push --instant` for immediate direct work; it
+warns on stderr before submission. Carbon instant input/output token rates are
+twice Carbon batch rates; other direct models have their own prices.
+
+A gate waiting for machine-level texts or a reviewer's now can independently
+make shared work urgent at direct prices. Older CLI versions through v0.4.0 keep
+their direct-by-default behavior. Check `tolk push --help` before using --instant.
+Updating the CLI does not change the engine's provider settings or open its hold.
+The Action command interface is unchanged; explicit older CLI versions still work.
 
 ## Install the Action
 

@@ -12,7 +12,7 @@ export PATH="$HOME/.local/bin:$PATH"
 tolk --help
 ```
 
-If the initial download fails, the pipeline may still report success. Check for the installer’s success message and run `tolk --help`. Add the export line to your shell profile for future terminals. The installer checks the pinned verifier and manifest, verifies the release workflow’s signature, and checks the binary against the signed manifest before installing it. Downloads are public. Windows x64 and Arm64 binaries, the signature bundle and verification details are on the [CLI v0.4.0 release](https://github.com/randock/tolk-action/releases/tag/cli-v0.4.0).
+If the initial download fails, the pipeline may still report success. Check for the installer’s success message and run `tolk --help`. Add the export line to your shell profile for future terminals. The installer checks the pinned verifier and manifest, verifies the release workflow’s signature, and checks the binary against the signed manifest before installing it. Downloads are public. Windows x64 and Arm64 binaries, the signature bundle and verification details are on the [CLI v0.5.0 release](https://github.com/randock/tolk-action/releases/tag/cli-v0.5.0).
 
 The installer prints its download, verification and installation steps to stderr, with download progress bars in a terminal. The initial fetch of `install.sh` happens before it can print anything; use `curl -fL https://tolk.nameshift.com/install.sh | sh` to also see curl’s progress during that first fetch.
 
@@ -51,6 +51,19 @@ Read the entire worker report before pulling. Check the imported, kept and chang
 ## Open the first pull request
 
 Switch to your regular key and run `tolk check --ci`. For new or changed keys, run `tolk push -m "Introduce the coastal guide"` and inspect the accepted and refused IDs. Commit the code, configuration, workflows, extractor, project copy, drafts, language catalogues and `.gitattributes`. Open the PR. Require the **tolk/gate** commit status and up-to-date branches before merging so the verdict covers the current base. The introduction gate checks the keys have reached the engine at level `none`. Keys can merge with draft fallback when the configured level allows it.
+
+With CLI v0.5.0, a plain push queues the scheduled batch and returns without waiting
+or fetching final cost. Follow the push reference with `tolk status`, `tolk pull`
+and `tolk cost --push UUID`. An unavailable or disabled batch route is refused;
+it never switches to direct calls. `--no-wait` and `--retry` keep the batch route.
+
+Use `tolk push --instant` only when direct model prices are intended. It warns on
+stderr before submitting and normally waits; add `--no-wait` to return immediately
+without a cost lookup. Carbon instant input and output token rates are twice its
+batch rates, while other direct models have their own rates. Gates and reviewer
+urgency can independently request direct work. `--batch` was removed. Older CLI
+versions through v0.4.0 still make plain pushes directly; check `tolk push --help`
+for --instant. Installing the CLI does not change provider settings.
 
 | Gate result | What to do on your branch |
 |---|---|

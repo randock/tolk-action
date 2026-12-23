@@ -113,7 +113,7 @@ The committed project copy is the engine’s schema-1 JSON snapshot. `init` crea
 
 ## Commands and permissions
 
-Run commands from your checkout. Global options include `--config PATH`, `--format text|json`, `--quiet`, `--help` and `--scope NAME` to supply the branch when needed. The table lists repository permissions on a source key. Prefix each with `source.` on project and organisation keys. For example, `pull` becomes `source.pull`.
+Run commands from your checkout. Global options include `--config PATH`, `--format text|json`, `--quiet`, `--help` and `--scope NAME` to supply the branch when needed. The table uses source-key names for repository permissions. Prefix those repository rights with `source.` on project and organisation management keys; for example, `pull` becomes `source.pull`. Cost access separately requires a management key with explicit `usage.read`, without a `source.` prefix. Source roles alone do not grant cost access.
 
 | Command | Permissions | Effect |
 |---|---|---|
@@ -124,7 +124,7 @@ Run commands from your checkout. Global options include `--config PATH`, `--form
 | `tolk find TEXT`, `tolk explain ID` | Offline | Search draft and catalogue text for matching IDs and locations, or show an ID’s extracted context and draft. |
 | `tolk import --texts LANG=FILE[:LEVEL]` | `createImport`, `getImport` | Repeat `--texts` once per language. Use `supplied` (default) or `approved`. Submit inputs and wait for the worker report. Optional `--glossary FILE`, `--style FILE`, `--descriptions FILE`. |
 | `tolk push [-m REASON] [--id ID] [--retry] [--no-wait] [--instant]` | `push`, `getKeyStatus`, `pull` | Schedule new or changed keys for batch translation, then pull available texts without waiting. Unavailable batch routes are refused without direct fallback. `--instant` warns before submitting at direct prices and waits unless `--no-wait` is supplied. Retry preserves the selected route. `--batch` was removed. |
-| `tolk cost [--push UUID]` | `usage.read` | Read project cost evidence or a specific push. Finished instant pushes can show cost with this grant; scheduled pushes can be inspected later. |
+| `tolk cost [--push UUID]` | `usage.read` on a management key | Read project cost evidence or a specific push. Finished instant pushes can show cost with this grant; scheduled pushes can be inspected later. |
 | `tolk status` | `getKeyStatus` | Show acceptance and per-language state of the branch’s changed keys. |
 | `tolk pull [--all] [--id ID]` | `pull` | Apply texts and removals for the working copy. Unknown keys keep their lines. `--all` includes every key. Repeat `--id` to include named keys. |
 | `tolk pull --latest` | `pull` | Apply main’s pending delivery, including leftover removals and the current project copy. Run on a fresh delivery branch. This mode takes neither working-copy selector. |
